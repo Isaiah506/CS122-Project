@@ -21,7 +21,7 @@ module top (
 logic rst = 0;
 assign LCD_CLK = CLK; 
 logic [7:0] data;
-
+logic UPData;
 
 lcd top_lcd(
     .rst(rst),
@@ -30,18 +30,17 @@ lcd top_lcd(
     .LCD_R(LCD_R[4:0]),  // 5-bit red color data
     .LCD_G(LCD_G[5:0]), // 6-bit green color data
     .LCD_B(LCD_B[4:0]), // 5-bit blue color data
-    .data(data)
+    .data(data),
+    .memCLK(UPData)
 );
 
 SPI top_SPI(
     .clk(SPIclk),
     .MOSI(MOSI),
     .CS(CS),
-    .data(data)
+    .data(data),
+    .UPData(UPData)
 );
 
-always @(posedge CLK) begin
-    
-end 
 
 endmodule

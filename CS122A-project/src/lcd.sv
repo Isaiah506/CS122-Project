@@ -6,7 +6,8 @@ module lcd
     output reg [4:0] LCD_B,
     output reg [5:0] LCD_G,
     output reg [4:0] LCD_R,      
-    input logic [7:0] data
+    input logic [7:0] data,
+    input logic memCLK
 );
 
 localparam X_TOTAL = 525;
@@ -64,9 +65,6 @@ always @(posedge pclk or posedge rst) begin
         y <= 0;
     end 
     else begin
-        if(mem[0] != data) begin
-            mem <= {mem[479:0], data};
-        end
         if (x == X_TOTAL - 1) begin
             x <= 0;
             if (y == Y_TOTAL - 1) begin
@@ -80,6 +78,10 @@ always @(posedge pclk or posedge rst) begin
             x <= x + 1;
         end
     end
+end
+
+always @(posedge memCLK) begin
+    mem <= {mem[479:0], data};
 end
 
 endmodule
