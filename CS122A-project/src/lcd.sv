@@ -1,0 +1,85 @@
+module lcd
+(
+    input  rst,
+    input  pclk,        
+    output reg LCD_DE,
+    output reg [4:0] LCD_B,
+    output reg [5:0] LCD_G,
+    output reg [4:0] LCD_R,      
+    input logic [7:0] data
+);
+
+localparam X_TOTAL = 525;
+localparam Y_TOTAL = 285;
+localparam X_Active = 480;
+localparam Y_Active = 272;
+
+reg [9:0] x = 0;
+reg [9:0] y = 0;
+logic[480:0][7:0] mem; 
+logic [8:0] i = 0;
+logic loopdone = 0;
+
+always @(posedge pclk) begin
+    if (x < X_TOTAL && y < Y_TOTAL) begin
+        if(x < X_Active && y < Y_Active) begin
+            LCD_DE <= 1;
+            if(loopdone) begin
+                LCD_B <= 15;
+                LCD_G <= 0;
+                LCD_R <= 0;
+                loopdone <= 0;
+            end
+            else begin
+                LCD_B <= 15;
+                LCD_G <= 31;
+                LCD_R <= 15;
+            end
+            
+            for(i = 0; i < 480; ++i) begin
+                if(i == x && mem[i] == y) begin
+                    loopdone <= 1;
+                end
+            end
+
+        end
+        else begin
+            LCD_DE <= 0;
+            LCD_R <= 0;
+            LCD_G <= 0;
+            LCD_B <= 0;
+        end
+    end 
+    else begin
+        LCD_DE <= 0;
+        LCD_R <= 0;
+        LCD_G <= 0;
+        LCD_B <= 0;
+    end
+end
+
+always @(posedge pclk or posedge rst) begin
+    if (rst) begin
+        x <= 0;
+        y <= 0;
+    end 
+    else begin
+        if(mem[0] != data) begin
+            mem <= {mem[479:0], data};
+        end
+        if (x == X_TOTAL - 1) begin
+            x <= 0;
+            if (y == Y_TOTAL - 1) begin
+                y <= 0;
+            end
+            else begin
+                y <= y + 1;
+            end
+        end 
+        else begin
+            x <= x + 1;
+        end
+    end
+end
+
+endmodule
