@@ -1,4 +1,5 @@
 module SPI (
+    output logic UPData,
     input logic clk,
     input logic MOSI,
     input logic CS,
@@ -18,11 +19,16 @@ always @(posedge clk) begin
         
         if(cnt == 7) begin
             data <= {tmp[6:0], MOSI};
+            UPData <= 1;
+        end
+        else begin
+            UPData <= 0;
         end
     end
     else begin
         cnt <= 0;
         tmp <= 0;
+        UPData <= 0;
     end
 
 end
